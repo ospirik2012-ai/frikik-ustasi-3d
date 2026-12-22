@@ -1,0 +1,9 @@
+{
+  "appId": "com.frikikustasi3d.app",
+  "appName": "Frikik Ustasi 3D",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
