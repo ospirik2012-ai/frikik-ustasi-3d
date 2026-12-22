@@ -12,6 +12,12 @@ jobs:
       - name: Depoyu indir
         uses: actions/checkout@v4
 
+      - name: Zipten oyun dosyasini cikar
+        run: |
+          if [ -f www/frikik-ustasi-3d-android-paket.zip ]; then
+            unzip -j -o www/frikik-ustasi-3d-android-paket.zip "frikik-ustasi-3d-android/www/index.html" -d www/
+          fi
+
       - name: Node.js 20 kur
         uses: actions/setup-node@v4
         with:
@@ -31,7 +37,13 @@ jobs:
 
       - name: Yatay ekrani (landscape) zorunlu yap
         run: |
-          python3 -c "p='android/app/src/main/AndroidManifest.xml'; s=open(p).read(); s=s if 'screenOrientation' in s else s.replace('<activity','<activity android:screenOrientation="landscape"',1); open(p,'w').write(s)"
+          python3 - << 'EOF'
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p).read()
+          if "screenOrientation" not in s:
+              s = s.replace("<activity", '<activity android:screenOrientation="landscape"', 1)
+              open(p, "w").write(s)
+          EOF
 
       - name: Android Debug APK derle (Bilgisayarsiz ilk test icin)
         working-directory: android
