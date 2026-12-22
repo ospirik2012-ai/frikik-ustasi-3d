@@ -1,0 +1,44 @@
+name: Android Build (Frikik Ustasi 3D)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Paketleri kur ve Capacitor Android ekle
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Yatay ekrani (landscape) zorunlu yap
+        run: |
+          python3 -c "p='android/app/src/main/AndroidManifest.xml'; s=open(p).read(); s=s if 'screenOrientation' in s else s.replace('<activity','<activity android:screenOrientation="landscape"',1); open(p,'w').write(s)"
+
+      - name: Android Debug APK derle (Bilgisayarsiz ilk test icin)
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: APK dosyasini indirilebilir yap
+        uses: actions/upload-artifact@v4
+        with:
+          name: frikik-ustasi-3d-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
